@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clash Royale Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .game-container {
+            position: relative;
+            width: 400px;
+            height: 700px;
+            background: linear-gradient(180deg, #4a7c59 0%, #3d6b4f 50%, #4a7c59 100%);
+            border: 4px solid #2d2d2d;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        /* Arena */
+        .arena {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            right: 0;
+            bottom: 140px;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 40px,
+                    rgba(0,0,0,0.1) 40px,
+                    rgba(0,0,0,0.1) 41px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 40px,
+                    rgba(0,0,0,0.1) 40px,
+                    rgba(0,0,0,0.1) 41px
+                );
+        }
+
+        /* River */
+        .river {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 30px;
+            transform: translateY(-50%);
+            background: linear-gradient(180deg, #2980b9 0%, #3498db 50%, #2980b9 100%);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        .bridge {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 40px;
+            background: linear-gradient(180deg, #8b7355 0%, #a0826d 50%, #8b7355 100%);
+            border: 2px solid #5d4e37;
+            z-index: 5;
+        }
+
+        .bridge.left { left: 40px; }
+        .bridge.right { right: 40px; }
+
+        /* Towers */
+        .tower {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            transition: transform 0.1s;
+            z-index: 10;
+        }
+
+        .tower.attacking {
+            animation: tower-attack 0.3s ease;
+        }
+
+        @keyframes tower-attack {
+            50% { transform: scale(1.1); }
+        }
+
+        .tower-hp {
+            font-size: 12px;
+            background: rgba(0,0,0,0.5);
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-top: 2px;
+        }
+
+        /* Player towers (blue) */
+        .tower.player {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border: 3px solid #1a5276;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .tower.player.king {
+            width: 70px;
+            height: 70px;
+            bottom: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+        }
+
+        .tower.player.princess {
+            width: 50px;
+            height: 50px;
+            bottom: 180px;
+            font-size: 16px;
+        }
+
+        .tower.player.princess.left { left: 30px; }
+        .tower.player.princess.right { right: 30px; }
+
+        /* Enemy towers (red) */
+        .tower.enemy {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: 3px solid #922b21;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .tower.enemy.king {
+            width: 70px;
+            height: 70px;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+        }
+
+        .tower.enemy.princess {
+            width: 50px;
+            height: 50px;
+            top: 100px;
+            font-size: 16px;
+        }
+
+        .tower.enemy.princess.left { left: 30px; }
+        .tower.enemy.princess.right { right: 30px; }
+
+        .tower.destroyed {
+            opacity: 0.3;
+            filter: grayscale(1);
+        }
+
+        /* UI Header */
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(180deg, #2d2d2d 0%, #1a1a1a 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            z-index: 100;
+        }
+
+        .crown-count {
+            display: flex;
+            gap: 5px;
+        }
+
+        .crown {
+            width: 25px;
+            height: 25px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .crown.active {
+            background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+        }
+
+        .trophy-display {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);
+            padding: 5px 12px;
+            border-radius: 15px;
+            border: 2px solid #b7950b;
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .trophy-icon {
+            font-size: 16px;
+        }
+
+        .trophy-count {
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .trophy-change {
+            position: absolute;
+            font-weight: bold;
+            font-size: 18px;
+            animation: trophy-pop 1.5s ease forwards;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        .trophy-change.positive {
+            color: #2ecc71;
+        }
+
+        .trophy-change.negative {
+            color: #e74c3c;
+        }
+
+        @keyframes trophy-pop {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.3); }
+            100% { opacity: 0; transform: translateY(-40px) scale(0.8); }
+        }
+
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .timer.overtime {
+            color: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            50% { opacity: 0.7; }
+        }
+
+        /* Card Hand */
+        .card-area {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 140px;
+            background: linear-gradient(180deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 10px;
+            z-index: 100;
+        }
+
+        .elixir-bar {
+            height: 25px;
+            background: #333;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #444;
+        }
+
+        .elixir-fill {
+            height: 100%;
+            background: linear-gradient(180deg, #9b59b6 0%, #8e44ad 100%);
+            border-radius: 10px;
+            transition: width 0.1s linear;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+
+        .elixir-text {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .card-hand {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .card {
+            width: 70px;
+            height: 90px;
+            background: linear-gradient(180deg, #f5f5f5 0%, #e0e0e0 100%);
+            border-radius: 8px;
+            border: 2px solid #999;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .card.selected {
+            transform: translateY(-10px);
+            border-color: #f1c40f;
+            box-shadow: 0 0 20px rgba(241, 196, 15, 0.5);
+        }
+
+        .card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-top: 5px;
+        }
+
+        .card-name {
+            font-size: 9px;
+            font-weight: bold;
+            text-align: center;
+            color: #333;
+        }
+
+        .card-cost {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            border: 2px solid #7d3c98;
+        }
+
+        .next-card {
+            position: absolute;
+            right: 10px;
+            bottom: 50px;
+            width: 50px;
+            height: 65px;
+            background: #333;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #555;
+        }
+
+        .next-card-label {
+            font-size: 8px;
+            color: #888;
+            margin-bottom: 3px;
+        }
+
+        .next-card-icon {
+            font-size: 24px;
+        }
+
+        /* Troops */
+        .troop {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: left 0.05s linear, top 0.05s linear;
+            z-index: 20;
+        }
+
+        .troop-sprite {
+            font-size: 28px;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.3));
+        }
+
+        .troop.player .troop-sprite {
+            filter: drop-shadow(0 0 3px #3498db);
+        }
+
+        .troop.enemy .troop-sprite {
+            filter: drop-shadow(0 0 3px #e74c3c);
+        }
+
+        .troop-hp-bar {
+            width: 30px;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            margin-top: 2px;
+            overflow: hidden;
+        }
+
+        .troop-hp-fill {
+            height: 100%;
+            transition: width 0.1s;
+        }
+
+        .troop.player .troop-hp-fill {
+            background: #3498db;
+        }
+
+        .troop.enemy .troop-hp-fill {
+            background: #e74c3c;
+        }
+
+        .troop.attacking {
+            animation: troop-attack 0.2s ease;
+        }
+
+        @keyframes troop-attack {
+            50% { transform: scale(1.2); }
+        }
+
+        /* Projectiles */
+        .projectile {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #fff 0%, #f1c40f 100%);
+            border-radius: 50%;
+            z-index: 15;
+            box-shadow: 0 0 10px rgba(241, 196, 15, 0.8);
+        }
+
+        /* Damage numbers */
+        .damage-number {
+            position: absolute;
+            font-weight: bold;
+            font-size: 16px;
+            color: #e74c3c;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            animation: float-up 0.8s ease forwards;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-30px); }
+        }
+
+        /* Deploy indicator */
+        .deploy-indicator {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px dashed #f1c40f;
+            border-radius: 50%;
+            pointer-events: none;
+            display: none;
+            z-index: 25;
+            animation: deploy-pulse 0.5s infinite;
+        }
+
+        @keyframes deploy-pulse {
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.5; }
+        }
+
+        /* Deploy zone highlight */
+        .deploy-zone {
+            position: absolute;
+            bottom: 140px;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: rgba(52, 152, 219, 0.2);
+            border-top: 2px dashed rgba(52, 152, 219, 0.5);
+            display: none;
+            z-index: 5;
+        }
+
+        .deploy-zone.active {
+            display: block;
+        }
+
+        /* Game over screen */
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .game-over.active {
+            display: flex;
+        }
+
+        .game-over h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .game-over.victory h1 {
+            color: #f1c40f;
+        }
+
+        .game-over.defeat h1 {
+            color: #e74c3c;
+        }
+
+        .game-over .crowns-earned {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .game-over .crown-big {
+            font-size: 40px;
+            opacity: 0.3;
+        }
+
+        .game-over .crown-big.earned {
+            opacity: 1;
+            animation: crown-pop 0.5s ease;
+        }
+
+        @keyframes crown-pop {
+            50% { transform: scale(1.3); }
+        }
+
+        .play-again-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(180deg, #27ae60 0%, #1e8449 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .trophy-result {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .trophy-icon-big {
+            font-size: 36px;
+        }
+
+        .trophy-change-text {
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .trophy-change-text.positive {
+            color: #2ecc71;
+        }
+
+        .trophy-change-text.negative {
+            color: #e74c3c;
+        }
+
+        .total-trophies {
+            color: #f1c40f;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        /* Spawn effect */
+        .spawn-effect {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 70%);
+            animation: spawn 0.5s ease forwards;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        @keyframes spawn {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        @keyframes tung-float {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.3); }
+            100% { opacity: 0; transform: translateY(-40px) scale(0.8); }
+        }
+
+        @keyframes vecna-float {
+            0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+            50% { transform: translateY(-25px) scale(1.4) rotate(10deg); }
+            100% { opacity: 0; transform: translateY(-50px) scale(0.6) rotate(-10deg); }
+        }
+
+        @keyframes kai-float {
+            0% { opacity: 1; transform: translateY(0) scale(0.5); }
+            30% { transform: translateY(-15px) scale(1.5); }
+            100% { opacity: 0; transform: translateY(-35px) scale(1); }
+        }
+
+        @keyframes speed-float {
+            0% { opacity: 1; transform: translateX(-30px) scale(0.8); }
+            50% { transform: translateX(10px) scale(1.2); }
+            100% { opacity: 0; transform: translateX(40px) scale(0.5); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="game">
+        <!-- Header -->
+        <div class="header">
+            <div class="trophy-display" id="trophy-display">
+                <span class="trophy-icon">🏆</span>
+                <span class="trophy-count" id="trophy-count">0</span>
+            </div>
+            <div class="crown-count player-crowns">
+                <div class="crown" id="p-crown-1">👑</div>
+                <div class="crown" id="p-crown-2">👑</div>
+                <div class="crown" id="p-crown-3">👑</div>
+            </div>
+            <div class="timer" id="timer">3:00</div>
+            <div class="crown-count enemy-crowns">
+                <div class="crown" id="e-crown-1">👑</div>
+                <div class="crown" id="e-crown-2">👑</div>
+                <div class="crown" id="e-crown-3">👑</div>
+            </div>
+        </div>
+
+        <!-- Arena -->
+        <div class="arena" id="arena">
+            <div class="river"></div>
+            <div class="bridge left"></div>
+            <div class="bridge right"></div>
+        </div>
+
+        <!-- Deploy zone indicator -->
+        <div class="deploy-zone" id="deploy-zone"></div>
+
+        <!-- Towers -->
+        <div class="tower enemy king" id="enemy-king">
+            👑
+            <div class="tower-hp" id="enemy-king-hp">2400</div>
+        </div>
+        <div class="tower enemy princess left" id="enemy-princess-l">
+            🏰
+            <div class="tower-hp" id="enemy-princess-l-hp">1400</div>
+        </div>
+        <div class="tower enemy princess right" id="enemy-princess-r">
+            🏰
+            <div class="tower-hp" id="enemy-princess-r-hp">1400</div>
+        </div>
+
+        <div class="tower player king" id="player-king">
+            👑
+            <div class="tower-hp" id="player-king-hp">2400</div>
+        </div>
+        <div class="tower player princess left" id="player-princess-l">
+            🏰
+            <div class="tower-hp" id="player-princess-l-hp">1400</div>
+        </div>
+        <div class="tower player princess right" id="player-princess-r">
+            🏰
+            <div class="tower-hp" id="player-princess-r-hp">1400</div>
+        </div>
+
+        <!-- Deploy indicator -->
+        <div class="deploy-indicator" id="deploy-indicator"></div>
+
+        <!-- Card Area -->
+        <div class="card-area">
+            <div class="elixir-bar">
+                <div class="elixir-fill" id="elixir-fill" style="width: 50%;"></div>
+                <div class="elixir-text" id="elixir-text">5/10</div>
+            </div>
+            <div class="card-hand" id="card-hand"></div>
+            <div class="next-card" id="next-card">
+                <div class="next-card-label">NEXT</div>
+                <div class="next-card-icon" id="next-card-icon">❓</div>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div class="game-over" id="game-over">
+            <h1 id="game-over-text">Victory!</h1>
+            <div class="crowns-earned">
+                <span class="crown-big" id="final-crown-1">👑</span>
+                <span class="crown-big" id="final-crown-2">👑</span>
+                <span class="crown-big" id="final-crown-3">👑</span>
+            </div>
+            <div class="trophy-result" id="trophy-result">
+                <span class="trophy-icon-big">🏆</span>
+                <span class="trophy-change-text" id="trophy-change-text">+30</span>
+            </div>
+            <div class="total-trophies" id="total-trophies">Total: 0 Trophies</div>
+            <button class="play-again-btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            elixir: 10,
+            maxElixir: 10,
+            elixirRate: 0.05, // Faster elixir regen
+            playerCrowns: 0,
+            enemyCrowns: 0,
+            timeLeft: 180, // 3 minutes
+            overtime: false,
+            gameOver: false,
+            selectedCard: null,
+            troops: [],
+            projectiles: [],
+            deck: [],
+            hand: [],
+            nextCard: null,
+            lastUpdate: Date.now(),
+            trophies: parseInt(localStorage.getItem('clashTrophies') || '0')
+        };
+
+        // Card definitions
+        const cardTypes = {
+            knight: {
+                name: 'Knight',
+                icon: '⚔️',
+                cost: 3,
+                hp: 800,
+                damage: 75,
+                attackSpeed: 1.1,
+                moveSpeed: 1.0,
+                range: 30,
+                type: 'melee'
+            },
+            pleasespeed: {
+                name: 'Please Speed',
+                icon: '🏃',
+                cost: 3,
+                hp: 350,
+                damage: 100,
+                attackSpeed: 0.4,
+                moveSpeed: 2.5,
+                range: 30,
+                type: 'melee',
+                special: 'pleasespeed'
+            },
+            giant: {
+                name: 'Giant',
+                icon: '👹',
+                cost: 5,
+                hp: 2000,
+                damage: 120,
+                attackSpeed: 1.5,
+                moveSpeed: 0.6,
+                range: 30,
+                type: 'melee',
+                targetBuilding: true
+            },
+            minions: {
+                name: 'Minions',
+                icon: '🦇',
+                cost: 3,
+                hp: 150,
+                damage: 40,
+                attackSpeed: 1.0,
+                moveSpeed: 1.5,
+                range: 40,
+                type: 'ranged',
+                count: 3,
+                flying: true
+            },
+            fireball: {
+                name: 'Fireball',
+                icon: '🔥',
+                cost: 4,
+                damage: 325,
+                radius: 60,
+                type: 'spell'
+            },
+            skeleton: {
+                name: 'Skeletons',
+                icon: '💀',
+                cost: 1,
+                hp: 67,
+                damage: 67,
+                attackSpeed: 1.0,
+                moveSpeed: 1.2,
+                range: 25,
+                type: 'melee',
+                count: 3
+            },
+            musketeer: {
+                name: 'Musketeer',
+                icon: '🔫',
+                cost: 4,
+                hp: 340,
+                damage: 100,
+                attackSpeed: 1.1,
+                moveSpeed: 0.9,
+                range: 130,
+                type: 'ranged'
+            },
+            valkyrie: {
+                name: 'Valkyrie',
+                icon: '🪓',
+                cost: 4,
+                hp: 880,
+                damage: 120,
+                attackSpeed: 1.5,
+                moveSpeed: 0.9,
+                range: 35,
+                type: 'melee',
+                splash: true
+            },
+            tungtung: {
+                name: 'Tung Tung Sahur',
+                icon: '🥄',
+                cost: 6,
+                hp: 1500,
+                damage: 250,
+                attackSpeed: 1.8,
+                moveSpeed: 0.7,
+                range: 45,
+                type: 'melee',
+                splash: true,
+                special: 'tungtung'
+            },
+            googoo: {
+                name: 'Goo Goo Ga Ga',
+                icon: '👶',
+                cost: 2,
+                hp: 400,
+                damage: 80,
+                attackSpeed: 0.8,
+                moveSpeed: 1.3,
+                range: 25,
+                type: 'melee',
+                count: 2,
+                special: 'googoo'
+            },
+            vecna: {
+                name: 'Vecna',
+                icon: '🖐️',
+                cost: 7,
+                hp: 1800,
+                damage: 300,
+                attackSpeed: 2.0,
+                moveSpeed: 0.5,
+                range: 150,
+                type: 'ranged',
+                special: 'vecna',
+                splash: true
+            },
+            kaicenat: {
+                name: 'Kai Cenat',
+                icon: '🗣️',
+                cost: 4,
+                hp: 600,
+                damage: 150,
+                attackSpeed: 0.6,
+                moveSpeed: 1.4,
+                range: 80,
+                type: 'ranged',
+                special: 'kai',
+                count: 1
+            }
+        };
+
+        // Tower data
+        const towers = {
+            'enemy-king': { hp: 2400, maxHp: 2400, x: 200, y: 105, range: 100, damage: 50, attackSpeed: 1.0, lastAttack: 0, active: false },
+            'enemy-princess-l': { hp: 1400, maxHp: 1400, x: 55, y: 125, range: 130, damage: 40, attackSpeed: 0.8, lastAttack: 0, active: true },
+            'enemy-princess-r': { hp: 1400, maxHp: 1400, x: 345, y: 125, range: 130, damage: 40, attackSpeed: 0.8, lastAttack: 0, active: true },
+            'player-king': { hp: 2400, maxHp: 2400, x: 200, y: 560, range: 100, damage: 50, attackSpeed: 1.0, lastAttack: 0, active: false },
+            'player-princess-l': { hp: 1400, maxHp: 1400, x: 55, y: 520, range: 130, damage: 40, attackSpeed: 0.8, lastAttack: 0, active: true },
+            'player-princess-r': { hp: 1400, maxHp: 1400, x: 345, y: 520, range: 130, damage: 40, attackSpeed: 0.8, lastAttack: 0, active: true }
+        };
+
+        // Initialize game
+        function initGame() {
+            // Create deck
+            const cardNames = Object.keys(cardTypes);
+            gameState.deck = [...cardNames, ...cardNames]; // Duplicate for variety
+            shuffleArray(gameState.deck);
+
+            // Draw initial hand
+            for (let i = 0; i < 4; i++) {
+                gameState.hand.push(gameState.deck.pop());
+            }
+            gameState.nextCard = gameState.deck.pop();
+
+            renderHand();
+            updateElixirBar();
+            updateTrophyDisplay();
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+            
+            // Start timer
+            setInterval(updateTimer, 1000);
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Render card hand
+        function renderHand() {
+            const handEl = document.getElementById('card-hand');
+            handEl.innerHTML = '';
+
+            gameState.hand.forEach((cardName, index) => {
+                const card = cardTypes[cardName];
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card' + (Math.floor(gameState.elixir) < card.cost ? ' disabled' : '');
+                cardEl.dataset.index = index;
+                cardEl.innerHTML = `
+                    <div class="card-cost">${card.cost}</div>
+                    <div class="card-icon">${card.icon}</div>
+                    <div class="card-name">${card.name}</div>
+                `;
+                cardEl.onclick = () => selectCard(index);
+                handEl.appendChild(cardEl);
+            });
+
+            // Update next card
+            if (gameState.nextCard) {
+                document.getElementById('next-card-icon').textContent = cardTypes[gameState.nextCard].icon;
+            }
+        }
+
+        // Select card
+        function selectCard(index) {
+            const card = cardTypes[gameState.hand[index]];
+            if (Math.floor(gameState.elixir) < card.cost) return;
+
+            if (gameState.selectedCard === index) {
+                gameState.selectedCard = null;
+                document.getElementById('deploy-zone').classList.remove('active');
+            } else {
+                gameState.selectedCard = index;
+                document.getElementById('deploy-zone').classList.add('active');
+            }
+            
+            document.querySelectorAll('.card').forEach((el, i) => {
+                el.classList.toggle('selected', i === gameState.selectedCard);
+            });
+        }
+
+        // Arena click handler
+        document.getElementById('game').addEventListener('click', (e) => {
+            if (gameState.selectedCard === null || gameState.gameOver) return;
+
+            const rect = document.getElementById('game').getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Check if in deploy zone (bottom half of arena)
+            if (y < 340 || y > 560) return;
+
+            const cardName = gameState.hand[gameState.selectedCard];
+            const card = cardTypes[cardName];
+
+            if (Math.floor(gameState.elixir) < card.cost) return;
+
+            // Spawn troop or cast spell
+            if (card.type === 'spell') {
+                castSpell(cardName, x, y);
+            } else {
+                spawnTroop(cardName, x, y, 'player');
+            }
+
+            // Use elixir
+            gameState.elixir -= card.cost;
+            updateElixirBar();
+
+            // Replace card
+            gameState.hand[gameState.selectedCard] = gameState.nextCard;
+            if (gameState.deck.length > 0) {
+                gameState.nextCard = gameState.deck.pop();
+            } else {
+                // Reshuffle used cards
+                gameState.deck = [...Object.keys(cardTypes), ...Object.keys(cardTypes)];
+                shuffleArray(gameState.deck);
+                gameState.nextCard = gameState.deck.pop();
+            }
+
+            gameState.selectedCard = null;
+            document.getElementById('deploy-zone').classList.remove('active');
+            renderHand();
+        });
+
+        // Spawn troop
+        function spawnTroop(cardName, x, y, team) {
+            const card = cardTypes[cardName];
+            const count = card.count || 1;
+
+            // Create spawn effect
+            createSpawnEffect(x, y);
+
+            for (let i = 0; i < count; i++) {
+                const offsetX = count > 1 ? (i - (count - 1) / 2) * 25 : 0;
+                const offsetY = count > 1 ? (Math.random() - 0.5) * 20 : 0;
+
+                const troop = {
+                    id: Date.now() + Math.random(),
+                    type: cardName,
+                    team: team,
+                    x: x + offsetX,
+                    y: y + offsetY,
+                    hp: card.hp,
+                    maxHp: card.hp,
+                    damage: card.damage,
+                    attackSpeed: card.attackSpeed,
+                    moveSpeed: card.moveSpeed * 1.5,
+                    range: card.range,
+                    lastAttack: 0,
+                    target: null,
+                    flying: card.flying || false,
+                    targetBuilding: card.targetBuilding || false,
+                    splash: card.splash || false,
+                    ranged: card.type === 'ranged'
+                };
+
+                gameState.troops.push(troop);
+                renderTroop(troop);
+            }
+        }
+
+        function createSpawnEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.className = 'spawn-effect';
+            effect.style.left = x + 'px';
+            effect.style.top = y + 'px';
+            document.getElementById('game').appendChild(effect);
+            setTimeout(() => effect.remove(), 500);
+        }
+
+        // Tung Tung Tung effect
+        function showTungEffect(x, y) {
+            const texts = ['TUNG!', 'TUNG!', 'TUNG!'];
+            texts.forEach((text, i) => {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.style.cssText = `
+                        position: absolute;
+                        left: ${x + (Math.random() - 0.5) * 40}px;
+                        top: ${y - 30}px;
+                        font-size: 20px;
+                        font-weight: bold;
+                        color: #f1c40f;
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 10px #f39c12;
+                        animation: tung-float 0.6s ease forwards;
+                        pointer-events: none;
+                        z-index: 100;
+                    `;
+                    el.textContent = text;
+                    document.getElementById('game').appendChild(el);
+                    setTimeout(() => el.remove(), 600);
+                }, i * 150);
+            });
+        }
+
+        // Goo Goo Ga Ga effect
+        function showGooGooEffect(x, y) {
+            const texts = ['GOO', 'GOO', 'GA GA!'];
+            texts.forEach((text, i) => {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.style.cssText = `
+                        position: absolute;
+                        left: ${x + (Math.random() - 0.5) * 50}px;
+                        top: ${y - 30}px;
+                        font-size: 18px;
+                        font-weight: bold;
+                        color: #ff69b4;
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 10px #ff1493;
+                        animation: tung-float 0.6s ease forwards;
+                        pointer-events: none;
+                        z-index: 100;
+                    `;
+                    el.textContent = text;
+                    document.getElementById('game').appendChild(el);
+                    setTimeout(() => el.remove(), 600);
+                }, i * 200);
+            });
+        }
+
+        // Vecna effect - creepy floating hand curse
+        function showVecnaEffect(x, y) {
+            const texts = ['💀', 'CURSE!', '⏰'];
+            texts.forEach((text, i) => {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.style.cssText = `
+                        position: absolute;
+                        left: ${x + (Math.random() - 0.5) * 60}px;
+                        top: ${y - 40}px;
+                        font-size: 22px;
+                        font-weight: bold;
+                        color: #8b0000;
+                        text-shadow: 2px 2px 8px rgba(139,0,0,0.9), 0 0 20px #ff0000;
+                        animation: vecna-float 1s ease forwards;
+                        pointer-events: none;
+                        z-index: 100;
+                    `;
+                    el.textContent = text;
+                    document.getElementById('game').appendChild(el);
+                    setTimeout(() => el.remove(), 1000);
+                }, i * 250);
+            });
+        }
+
+        // Kai Cenat effect - hype and screaming
+        function showKaiEffect(x, y) {
+            const texts = ['GYATT!', 'RIZZ!', 'W CHAT!', 'SPPEEEED!'];
+            const randomTexts = texts.sort(() => Math.random() - 0.5).slice(0, 3);
+            randomTexts.forEach((text, i) => {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.style.cssText = `
+                        position: absolute;
+                        left: ${x + (Math.random() - 0.5) * 70}px;
+                        top: ${y - 35}px;
+                        font-size: 16px;
+                        font-weight: bold;
+                        color: #00ff00;
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.9), 0 0 15px #00ff00;
+                        animation: kai-float 0.5s ease forwards;
+                        pointer-events: none;
+                        z-index: 100;
+                    `;
+                    el.textContent = text;
+                    document.getElementById('game').appendChild(el);
+                    setTimeout(() => el.remove(), 500);
+                }, i * 100);
+            });
+        }
+
+        // Please Speed I Need This effect
+        function showPleaseSpeedEffect(x, y) {
+            const texts = ['PLEASE', 'SPEED', 'I NEED', 'THIS!!'];
+            texts.forEach((text, i) => {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.style.cssText = `
+                        position: absolute;
+                        left: ${x + (Math.random() - 0.5) * 60}px;
+                        top: ${y - 30 - (i * 5)}px;
+                        font-size: 14px;
+                        font-weight: bold;
+                        color: #00bfff;
+                        text-shadow: 2px 2px 4px rgba(0,0,0,0.9), 0 0 20px #00bfff, 0 0 30px #0080ff;
+                        animation: speed-float 0.4s ease forwards;
+                        pointer-events: none;
+                        z-index: 100;
+                    `;
+                    el.textContent = text;
+                    document.getElementById('game').appendChild(el);
+                    setTimeout(() => el.remove(), 400);
+                }, i * 80);
+            });
+        }
+
+        // Render troop
+        function renderTroop(troop) {
+            const el = document.createElement('div');
+            el.className = `troop ${troop.team}`;
+            el.id = `troop-${troop.id}`;
+            el.innerHTML = `
+                <div class="troop-sprite">${cardTypes[troop.type].icon}</div>
+                <div class="troop-hp-bar">
+                    <div class="troop-hp-fill" style="width: 100%"></div>
+                </div>
+            `;
+            el.style.left = (troop.x - 15) + 'px';
+            el.style.top = (troop.y - 20) + 'px';
+            document.getElementById('game').appendChild(el);
+        }
+
+        // Cast spell
+        function castSpell(spellName, x, y) {
+            const spell = cardTypes[spellName];
+            
+            // Create visual effect
+            const effect = document.createElement('div');
+            effect.style.cssText = `
+                position: absolute;
+                left: ${x}px;
+                top: ${y}px;
+                width: ${spell.radius * 2}px;
+                height: ${spell.radius * 2}px;
+                background: radial-gradient(circle, rgba(255,100,0,0.8) 0%, rgba(255,200,0,0.4) 50%, transparent 70%);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                animation: spell-explode 0.5s ease forwards;
+                pointer-events: none;
+                z-index: 30;
+            `;
+            document.getElementById('game').appendChild(effect);
+            
+            // Add animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes spell-explode {
+                    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+                    100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            setTimeout(() => {
+                effect.remove();
+                style.remove();
+            }, 500);
+
+            // Damage enemies in radius
+            gameState.troops.forEach(troop => {
+                if (troop.team === 'enemy') {
+                    const dist = Math.hypot(troop.x - x, troop.y - y);
+                    if (dist < spell.radius) {
+                        damageTroop(troop, spell.damage);
+                    }
+                }
+            });
+
+            // Damage enemy towers in radius
+            Object.entries(towers).forEach(([id, tower]) => {
+                if (id.startsWith('enemy') && tower.hp > 0) {
+                    const dist = Math.hypot(tower.x - x, tower.y - y);
+                    if (dist < spell.radius) {
+                        damageTower(id, spell.damage);
+                    }
+                }
+            });
+        }
+
+        // Update elixir bar
+        function updateElixirBar() {
+            const fill = document.getElementById('elixir-fill');
+            const text = document.getElementById('elixir-text');
+            const percentage = (gameState.elixir / gameState.maxElixir) * 100;
+            fill.style.width = percentage + '%';
+            text.textContent = Math.floor(gameState.elixir) + '/' + gameState.maxElixir;
+            renderHand(); // Update card availability
+        }
+
+        // Update timer
+        function updateTimer() {
+            if (gameState.gameOver) return;
+
+            gameState.timeLeft--;
+            const minutes = Math.floor(gameState.timeLeft / 60);
+            const seconds = gameState.timeLeft % 60;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            if (gameState.timeLeft <= 60 && !gameState.overtime) {
+                gameState.overtime = true;
+                gameState.elixirRate *= 2; // Double elixir in overtime
+                timerEl.classList.add('overtime');
+            }
+
+            if (gameState.timeLeft <= 0) {
+                endGame();
+            }
+        }
+
+        // Game loop
+        function gameLoop() {
+            if (gameState.gameOver) return;
+
+            const now = Date.now();
+            const delta = (now - gameState.lastUpdate) / 1000;
+            gameState.lastUpdate = now;
+
+            // Update elixir
+            if (gameState.elixir < gameState.maxElixir) {
+                gameState.elixir = Math.min(gameState.maxElixir, gameState.elixir + gameState.elixirRate);
+                updateElixirBar();
+            }
+
+            // Update troops
+            updateTroops(delta);
+
+            // Update tower attacks
+            updateTowerAttacks(now);
+
+            // Update projectiles
+            updateProjectiles();
+
+            // Enemy AI
+            enemyAI();
+
+            // Check win condition
+            checkWinCondition();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Update troops
+        function updateTroops(delta) {
+            gameState.troops = gameState.troops.filter(troop => {
+                if (troop.hp <= 0) {
+                    const el = document.getElementById(`troop-${troop.id}`);
+                    if (el) el.remove();
+                    return false;
+                }
+                return true;
+            });
+
+            gameState.troops.forEach(troop => {
+                // Find target
+                let target = findTarget(troop);
+                
+                if (target) {
+                    const dist = Math.hypot(target.x - troop.x, target.y - troop.y);
+                    
+                    if (dist <= troop.range) {
+                        // Attack
+                        const now = Date.now();
+                        if (now - troop.lastAttack > troop.attackSpeed * 1000) {
+                            attackTarget(troop, target);
+                            troop.lastAttack = now;
+                        }
+                    } else {
+                        // Move towards target
+                        const angle = Math.atan2(target.y - troop.y, target.x - troop.x);
+                        troop.x += Math.cos(angle) * troop.moveSpeed;
+                        troop.y += Math.sin(angle) * troop.moveSpeed;
+                    }
+                } else {
+                    // Move towards enemy base
+                    const targetY = troop.team === 'player' ? 150 : 500;
+                    if (Math.abs(troop.y - targetY) > 5) {
+                        troop.y += troop.team === 'player' ? -troop.moveSpeed : troop.moveSpeed;
+                    }
+                }
+
+                // Update visual
+                const el = document.getElementById(`troop-${troop.id}`);
+                if (el) {
+                    el.style.left = (troop.x - 15) + 'px';
+                    el.style.top = (troop.y - 20) + 'px';
+                    el.querySelector('.troop-hp-fill').style.width = (troop.hp / troop.maxHp * 100) + '%';
+                }
+            });
+        }
+
+        // Find target for troop
+        function findTarget(troop) {
+            const enemyTeam = troop.team === 'player' ? 'enemy' : 'player';
+            let closestDist = Infinity;
+            let closestTarget = null;
+
+            // If troop targets buildings, prioritize towers
+            if (troop.targetBuilding) {
+                Object.entries(towers).forEach(([id, tower]) => {
+                    if (id.startsWith(enemyTeam) && tower.hp > 0 && tower.active) {
+                        const dist = Math.hypot(tower.x - troop.x, tower.y - troop.y);
+                        if (dist < closestDist) {
+                            closestDist = dist;
+                            closestTarget = { ...tower, id, isTower: true };
+                        }
+                    }
+                });
+                
+                // Check king tower if princess towers are down
+                if (!closestTarget) {
+                    const kingId = `${enemyTeam}-king`;
+                    const king = towers[kingId];
+                    if (king.hp > 0) {
+                        closestTarget = { ...king, id: kingId, isTower: true };
+                    }
+                }
+                
+                return closestTarget;
+            }
+
+            // Find closest enemy troop
+            gameState.troops.forEach(other => {
+                if (other.team === enemyTeam && other.hp > 0) {
+                    const dist = Math.hypot(other.x - troop.x, other.y - troop.y);
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closestTarget = other;
+                    }
+                }
+            });
+
+            // If no enemy troops nearby, target towers
+            if (!closestTarget || closestDist > 150) {
+                Object.entries(towers).forEach(([id, tower]) => {
+                    if (id.startsWith(enemyTeam) && tower.hp > 0 && tower.active) {
+                        const dist = Math.hypot(tower.x - troop.x, tower.y - troop.y);
+                        if (dist < closestDist) {
+                            closestDist = dist;
+                            closestTarget = { ...tower, id, isTower: true };
+                        }
+                    }
+                });
+            }
+
+            // Target king tower if both princess towers destroyed
+            if (!closestTarget) {
+                const kingId = `${enemyTeam}-king`;
+                const king = towers[kingId];
+                if (king.hp > 0) {
+                    closestTarget = { ...king, id: kingId, isTower: true };
+                }
+            }
+
+            return closestTarget;
+        }
+
+        // Attack target
+        function attackTarget(troop, target) {
+            const el = document.getElementById(`troop-${troop.id}`);
+            if (el) {
+                el.classList.add('attacking');
+                setTimeout(() => el.classList.remove('attacking'), 200);
+            }
+
+            // Special Tung Tung Tung effect
+            if (cardTypes[troop.type].special === 'tungtung') {
+                showTungEffect(troop.x, troop.y);
+            }
+
+            // Special Goo Goo Ga Ga effect
+            if (cardTypes[troop.type].special === 'googoo') {
+                showGooGooEffect(troop.x, troop.y);
+            }
+
+            // Special Vecna effect
+            if (cardTypes[troop.type].special === 'vecna') {
+                showVecnaEffect(troop.x, troop.y);
+            }
+
+            // Special Kai Cenat effect
+            if (cardTypes[troop.type].special === 'kai') {
+                showKaiEffect(troop.x, troop.y);
+            }
+
+            // Special Please Speed effect
+            if (cardTypes[troop.type].special === 'pleasespeed') {
+                showPleaseSpeedEffect(troop.x, troop.y);
+            }
+
+            if (troop.ranged) {
+                // Create projectile
+                createProjectile(troop.x, troop.y, target, troop.damage, troop);
+            } else {
+                // Instant damage
+                if (target.isTower) {
+                    damageTower(target.id, troop.damage);
+                } else {
+                    damageTroop(target, troop.damage);
+                    
+                    // Splash damage
+                    if (troop.splash) {
+                        gameState.troops.forEach(other => {
+                            if (other.team !== troop.team && other !== target) {
+                                const dist = Math.hypot(other.x - target.x, other.y - target.y);
+                                if (dist < 50) {
+                                    damageTroop(other, troop.damage * 0.5);
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        }
+
+        // Create projectile
+        function createProjectile(fromX, fromY, target, damage, source) {
+            const proj = {
+                id: Date.now() + Math.random(),
+                x: fromX,
+                y: fromY,
+                target: target,
+                damage: damage,
+                speed: 8,
+                source: source
+            };
+            gameState.projectiles.push(proj);
+
+            const el = document.createElement('div');
+            el.className = 'projectile';
+            el.id = `proj-${proj.id}`;
+            el.style.left = fromX + 'px';
+            el.style.top = fromY + 'px';
+            document.getElementById('game').appendChild(el);
+        }
+
+        // Update projectiles
+        function updateProjectiles() {
+            gameState.projectiles = gameState.projectiles.filter(proj => {
+                const targetX = proj.target.isTower ? towers[proj.target.id]?.x || proj.target.x : proj.target.x;
+                const targetY = proj.target.isTower ? towers[proj.target.id]?.y || proj.target.y : proj.target.y;
+
+                const angle = Math.atan2(targetY - proj.y, targetX - proj.x);
+                proj.x += Math.cos(angle) * proj.speed;
+                proj.y += Math.sin(angle) * proj.speed;
+
+                const dist = Math.hypot(targetX - proj.x, targetY - proj.y);
+
+                const el = document.getElementById(`proj-${proj.id}`);
+                if (el) {
+                    el.style.left = proj.x + 'px';
+                    el.style.top = proj.y + 'px';
+                }
+
+                if (dist < 15) {
+                    if (el) el.remove();
+                    
+                    if (proj.target.isTower) {
+                        damageTower(proj.target.id, proj.damage);
+                    } else if (proj.target.hp > 0) {
+                        damageTroop(proj.target, proj.damage);
+                    }
+                    return false;
+                }
+
+                return true;
+            });
+        }
+
+        // Damage troop
+        function damageTroop(troop, damage) {
+            troop.hp -= damage;
+            showDamageNumber(troop.x, troop.y, damage);
+        }
+
+        // Damage tower
+        function damageTower(towerId, damage) {
+            const tower = towers[towerId];
+            if (!tower || tower.hp <= 0) return;
+
+            tower.hp -= damage;
+            
+            // Activate king tower if princess attacked
+            if (towerId.includes('princess')) {
+                const team = towerId.startsWith('player') ? 'player' : 'enemy';
+                towers[`${team}-king`].active = true;
+            }
+
+            // Update HP display
+            const hpEl = document.getElementById(`${towerId}-hp`);
+            if (hpEl) hpEl.textContent = Math.max(0, Math.floor(tower.hp));
+
+            showDamageNumber(tower.x, tower.y, damage);
+
+            if (tower.hp <= 0) {
+                destroyTower(towerId);
+            }
+        }
+
+        // Show damage number
+        function showDamageNumber(x, y, damage) {
+            const el = document.createElement('div');
+            el.className = 'damage-number';
+            el.textContent = '-' + Math.floor(damage);
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            document.getElementById('game').appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        // Destroy tower
+        function destroyTower(towerId) {
+            const towerEl = document.getElementById(towerId);
+            if (towerEl) towerEl.classList.add('destroyed');
+
+            towers[towerId].active = false;
+
+            // Update crowns
+            if (towerId.startsWith('enemy')) {
+                gameState.playerCrowns++;
+                updateCrowns('player', gameState.playerCrowns);
+            } else {
+                gameState.enemyCrowns++;
+                updateCrowns('enemy', gameState.enemyCrowns);
+            }
+
+            // Check for 3-crown
+            if (towerId.includes('king')) {
+                endGame();
+            }
+        }
+
+        // Update crown display
+        function updateCrowns(team, count) {
+            const prefix = team === 'player' ? 'p' : 'e';
+            for (let i = 1; i <= 3; i++) {
+                const crownEl = document.getElementById(`${prefix}-crown-${i}`);
+                if (crownEl) {
+                    crownEl.classList.toggle('active', i <= count);
+                }
+            }
+        }
+
+        // Tower attacks
+        function updateTowerAttacks(now) {
+            Object.entries(towers).forEach(([id, tower]) => {
+                if (!tower.active || tower.hp <= 0) return;
+
+                const enemyTeam = id.startsWith('player') ? 'enemy' : 'player';
+                let closestTroop = null;
+                let closestDist = Infinity;
+
+                gameState.troops.forEach(troop => {
+                    if (troop.team === enemyTeam) {
+                        const dist = Math.hypot(troop.x - tower.x, troop.y - tower.y);
+                        if (dist < tower.range && dist < closestDist) {
+                            closestDist = dist;
+                            closestTroop = troop;
+                        }
+                    }
+                });
+
+                if (closestTroop && now - tower.lastAttack > tower.attackSpeed * 1000) {
+                    tower.lastAttack = now;
+                    createProjectile(tower.x, tower.y, closestTroop, tower.damage, { team: id.startsWith('player') ? 'player' : 'enemy' });
+                    
+                    const towerEl = document.getElementById(id);
+                    if (towerEl) {
+                        towerEl.classList.add('attacking');
+                        setTimeout(() => towerEl.classList.remove('attacking'), 300);
+                    }
+                }
+            });
+        }
+
+        // Enemy AI
+        let lastEnemySpawn = 0;
+        function enemyAI() {
+            const now = Date.now();
+            if (now - lastEnemySpawn < 2500) return; // Spawn every 2.5 seconds (fast!)
+
+            // Hard AI: spawn strong troops
+            const strongCards = ['knight', 'giant', 'musketeer', 'valkyrie', 'minions', 'skeleton'];
+            const cardName = strongCards[Math.floor(Math.random() * strongCards.length)];
+            
+            // Random position in enemy deploy zone
+            const x = 80 + Math.random() * 240;
+            const y = 180 + Math.random() * 80;
+
+            spawnTroop(cardName, x, y, 'enemy');
+            lastEnemySpawn = now;
+        }
+
+        // Check win condition
+        function checkWinCondition() {
+            if (towers['enemy-king'].hp <= 0) {
+                gameState.playerCrowns = 3;
+                endGame();
+            } else if (towers['player-king'].hp <= 0) {
+                gameState.enemyCrowns = 3;
+                endGame();
+            }
+        }
+
+        // End game
+        function endGame() {
+            gameState.gameOver = true;
+
+            const gameOverEl = document.getElementById('game-over');
+            const textEl = document.getElementById('game-over-text');
+            const trophyChangeEl = document.getElementById('trophy-change-text');
+            const totalTrophiesEl = document.getElementById('total-trophies');
+
+            let trophyChange = 0;
+
+            if (gameState.playerCrowns > gameState.enemyCrowns) {
+                gameOverEl.classList.add('victory');
+                gameOverEl.classList.remove('defeat');
+                textEl.textContent = 'Victory!';
+                // Win: +25 base + 5 per crown
+                trophyChange = 25 + (gameState.playerCrowns * 5);
+                trophyChangeEl.textContent = '+' + trophyChange;
+                trophyChangeEl.classList.add('positive');
+                trophyChangeEl.classList.remove('negative');
+            } else if (gameState.enemyCrowns > gameState.playerCrowns) {
+                gameOverEl.classList.add('defeat');
+                gameOverEl.classList.remove('victory');
+                textEl.textContent = 'Defeat!';
+                // Lose: -20 trophies (minimum 0)
+                trophyChange = -20;
+                trophyChangeEl.textContent = trophyChange;
+                trophyChangeEl.classList.add('negative');
+                trophyChangeEl.classList.remove('positive');
+            } else {
+                gameOverEl.classList.remove('victory', 'defeat');
+                textEl.textContent = 'Draw!';
+                trophyChange = 0;
+                trophyChangeEl.textContent = '+0';
+                trophyChangeEl.classList.remove('positive', 'negative');
+            }
+
+            // Update trophies
+            gameState.trophies = Math.max(0, gameState.trophies + trophyChange);
+            localStorage.setItem('clashTrophies', gameState.trophies.toString());
+            totalTrophiesEl.textContent = 'Total: ' + gameState.trophies + ' Trophies';
+            updateTrophyDisplay();
+
+            // Show earned crowns
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`final-crown-${i}`).classList.toggle('earned', i <= gameState.playerCrowns);
+            }
+
+            gameOverEl.classList.add('active');
+        }
+
+        // Update trophy display
+        function updateTrophyDisplay() {
+            document.getElementById('trophy-count').textContent = gameState.trophies;
+        }
+
+        // Restart game
+        function restartGame() {
+            location.reload();
+        }
+
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>
